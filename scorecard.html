@@ -1,0 +1,923 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Free Practice Check</title>
+<style>
+:root { --navy:#1B2A4A; --amber:#D4782A; --white:#F7F3ED; --ink:#1f2430; --muted:#5b6475; --line:#d9d2c5; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--white); color:var(--ink); font:16px/1.55 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+header { background:var(--navy); color:var(--white); padding:28px 16px; }
+header .wrap, main { max-width:760px; margin:0 auto; }
+h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight:normal; }
+h1 { margin:0 0 6px; font-size:30px; }
+header p { margin:4px 0; }
+.question { color:#f0c9a3; font-size:18px; }
+main { padding:24px 16px 48px; }
+ol#statements { list-style:none; padding:0; margin:0; counter-reset:s; }
+.statement { counter-increment:s; background:#fff; border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin:0 0 12px; }
+.statement-text { margin:0 0 10px; }
+.statement-text::before { content: counter(s) ". "; color:var(--amber); font-weight:600; }
+.choices { display:flex; flex-wrap:wrap; gap:8px; }
+.choice { display:flex; align-items:center; gap:6px; border:1px solid var(--line); border-radius:6px; padding:6px 12px; cursor:pointer; }
+.choice:has(input:checked) { border-color:var(--navy); background:#e9edf5; }
+.actions { display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin:20px 0; }
+#progress { color:var(--muted); }
+button { font:inherit; border:0; border-radius:6px; padding:10px 18px; cursor:pointer; background:var(--amber); color:#fff; }
+button:disabled { background:#c9c2b6; cursor:not-allowed; }
+#result { border-top:3px solid var(--navy); margin-top:24px; padding-top:8px; }
+.block { margin:18px 0; }
+.block h2 { color:var(--navy); margin:0 0 8px; font-size:22px; }
+.tier { font-size:20px; margin:0 0 4px; }
+.tier strong { color:var(--amber); }
+.domain-row { display:grid; grid-template-columns: 1fr auto; gap:4px 12px; padding:8px 0; border-bottom:1px solid var(--line); }
+.domain-name { font-weight:600; }
+.bar { display:flex; gap:3px; align-self:center; }
+.seg { width:36px; height:10px; border-radius:2px; background:#e3ddd2; }
+.seg.on { background:var(--navy); }
+.domain-label { grid-column:1 / -1; color:var(--muted); font-size:14px; }
+.source { color:var(--muted); font-size:14px; }
+.source a { color:var(--navy); }
+.decision { font-weight:600; }
+.count-text { font-weight:600; }
+.count { counter-increment:none; }
+.count-text::before { content:none; }
+.neutral { font-weight:600; color:var(--navy); }
+#top-peers { margin-top:14px; border-top:1px solid #34456b; padding-top:10px; }
+#top-peers .peer { font-size:15px; margin:6px 0; }
+#top-peers .source, #top-peers .source a { color:#c9d1e0; }
+.answer-prompt { font-weight:600; margin:18px 0 10px; }
+.placement { margin:-4px 0 12px; font-weight:600; color:var(--navy); }
+.contact { counter-increment:none; }
+.contact h2 { color:var(--navy); margin:0 0 10px; font-size:20px; }
+.contact-fields { display:grid; grid-template-columns: 1fr 1fr; gap:10px 12px; }
+.contact-fields label { display:flex; flex-direction:column; font-size:14px; color:var(--muted); gap:4px; }
+.contact-fields input { font:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:6px; color:var(--ink); }
+@media (max-width:520px) { .contact-fields { grid-template-columns: 1fr; } }
+.save-error { color:#9b2c1c; font-weight:600; }
+.subscribe ul { padding-left:20px; }
+.subscribe li { margin:6px 0; }
+.subscribe a { color:var(--navy); }
+footer { color:var(--muted); font-size:13px; max-width:760px; margin:0 auto; padding:0 16px 32px; }
+@media print {
+  header { background:none; color:var(--ink); padding:0 0 8px; border-bottom:2px solid var(--navy); }
+  .question { color:var(--muted); }
+  #top-peers .source, #top-peers .source a { color:var(--muted); }
+  #questions, .actions, button.print { display:none !important; }
+  #result { border-top:0; }
+  .seg { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+}
+
+.domain-head { color:var(--navy); margin:28px 0 10px; font-size:22px; border-bottom:2px solid var(--line); padding-bottom:4px; }
+.free-tag { display:inline-block; font-size:12px; color:var(--muted); border:1px solid var(--line); border-radius:4px; padding:0 6px; margin-left:6px; }
+.number { counter-increment:none; }
+.number .statement-text::before { content:none; }
+.number input { font:inherit; width:140px; padding:6px 8px; border:1px solid var(--line); border-radius:6px; }
+.prefilled-line { background:#fff4e8; border:1px solid #f0c9a3; border-radius:8px; padding:10px 14px; }
+.cover { background:var(--navy); color:var(--white); border-radius:8px; padding:18px 20px; }
+.cover h2 { color:var(--white); }
+.cover .tier strong { color:#f0c9a3; }
+.dblock { border:1px solid var(--line); border-radius:8px; background:#fff; padding:12px 16px; margin:12px 0; break-inside:avoid; }
+.statement-text::before { content:none !important; }
+.dblock h3 { margin:0 0 4px; color:var(--navy); font-size:19px; }
+.sub { color:var(--muted); font-size:14px; margin:2px 0; }
+.note { font-style:italic; }
+.scorecard-link { font-weight:600; color:var(--navy); }
+@media print { .cover { background:none; color:var(--ink); border:2px solid var(--navy); } .cover h2 { color:var(--navy); } .cover .tier strong { color:var(--amber); } }
+.group-head{list-style:none;font-weight:600;margin:16px 0 6px}
+.pitch h2 { color:var(--white); }
+.video-slot { border:1px dashed #c9d1e0; border-radius:6px; padding:24px; text-align:center; color:#c9d1e0; }
+.pitch-video { width:100%; border-radius:6px; }
+.results-link a { color:var(--navy); word-break:break-all; font-size:14px; }
+@media print { .pitch h2 { color:var(--navy); } .video-slot, .pitch-video { display:none; } }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1 id="tool-name"></h1>
+  <p class="question" id="tool-question"></p>
+  <p id="tool-intro"></p>
+</div></header>
+<main>
+  <section id="questions">
+    <p id="prefilled" class="prefilled-line" hidden></p>
+    <p id="consent" class="answer-prompt"></p>
+    <div id="count" class="statement count"></div>
+    <p id="answer-prompt" class="answer-prompt"></p>
+    <div id="domains"></div>
+    <section id="contact" class="statement contact">
+      <h2 id="contact-heading"></h2>
+      <div id="contact-fields" class="contact-fields"></div>
+      <p id="contact-privacy" class="source"></p>
+    </section>
+    <div class="actions">
+      <button id="see-result" type="button" disabled>See my results</button>
+      <span id="progress"></span>
+    </div>
+  </section>
+  <section id="result" hidden></section>
+</main>
+<footer id="footer"></footer>
+<script>window.FREE_TOOL_DATA = {"bank":{"domains":[{"key":"governance","name":"Governance and risk","maps_to":["D7"],"benchmark":"mgma_ai_policy"},{"key":"workflow","name":"Workflow fit","maps_to":["D5"],"benchmark":"mgma_role_redesign"},{"key":"data","name":"Data and integration","maps_to":["D4","D5"],"benchmark":null},{"key":"people","name":"People and change","maps_to":["D6"],"benchmark":null},{"key":"buyer","name":"Proof of value","maps_to":["D8"],"benchmark":"mgma_work_shift"},{"key":"oversight","name":"Project oversight","maps_to":["D7"],"benchmark":null}],"questions":[{"id":"GOV-01","domain":"governance","maps_to":"D7","anchor":"L3","step":"free","version":5,"text":"Each AI tool is named in a written AI use policy.","next_step":"Start from the AMA model AI policy. Write a one-page policy, list every AI tool, confirm each BAA, and name who approves new tools and projects.","group":"AI rules"},{"id":"GOV-05","domain":"governance","maps_to":"D7","anchor":"L3","step":"free","version":2,"text":"Each AI vendor whose tool touches patient information signed a business associate agreement (BAA) with your practice.","next_step":"Start from the AMA model AI policy. Write a one-page policy, list every AI tool, confirm each BAA, and name who approves new tools and projects.","group":"AI rules"},{"id":"GOV-02","domain":"governance","maps_to":"D7","anchor":"L4","step":"free","version":3,"text":"A named person or group approved each AI tool before staff used it.","next_step":"Start from the AMA model AI policy. Write a one-page policy, list every AI tool, confirm each BAA, and name who approves new tools and projects.","group":"AI rules"},{"id":"GOV-03","domain":"governance","maps_to":"D7","anchor":"L3","step":"free","version":3,"text":"Each AI tool that staff use, free ones included, is on a written list that you updated in the last 6 months.","next_step":"Start from the AMA model AI policy. Write a one-page policy, list every AI tool, confirm each BAA, and name who approves new tools and projects.","group":"AI rules"},{"id":"GOV-04","domain":"governance","maps_to":"D7","anchor":"L4","step":"free","version":3,"text":"For each AI tool that writes to the chart or to a claim, a staff member reviews its output first.","next_step":"Start from the AMA model AI policy. Write a one-page policy, list every AI tool, confirm each BAA, and name who approves new tools and projects.","group":"AI rules"},{"id":"GOV-06","domain":"governance","maps_to":"D7","anchor":"L4","step":"free","version":2,"text":"Staff ask each patient before an AI tool records the visit.","next_step":"Start from the AMA model AI policy. Write a one-page policy, list every AI tool, confirm each BAA, and name who approves new tools and projects.","group":"AI rules"},{"id":"GOV-09","domain":"governance","maps_to":"D7","anchor":"L4","step":"free","version":1,"text":"You tell patients when AI drafts the messages they get.","next_step":"Start from the AMA model AI policy. Write a one-page policy, list every AI tool, confirm each BAA, and name who approves new tools and projects.","group":"AI rules"},{"id":"GOV-07","domain":"governance","maps_to":"D7","anchor":"L3","step":"free","version":2,"text":"Your AI tool list marks each tool as 'acts on its own' or 'drafts for staff'.","next_step":"Start from the AMA model AI policy. Write a one-page policy, list every AI tool, confirm each BAA, and name who approves new tools and projects.","group":"AI rules"},{"id":"GOV-08","domain":"governance","maps_to":"D7","anchor":"L4","step":"free","version":2,"text":"Each AI tool that acts on its own has written limits on what it may do without a person's approval.","next_step":"Start from the AMA model AI policy. Write a one-page policy, list every AI tool, confirm each BAA, and name who approves new tools and projects.","group":"AI rules"},{"id":"WRK-01","domain":"workflow","maps_to":"D5","anchor":"L3","step":"free","version":5,"text":"For each AI tool, you wrote down the 1 task it must improve and the result it must reach.","next_step":"For each tool, name its workflow and count that workflow's time or errors for 2 weeks."},{"id":"WRK-02","domain":"workflow","maps_to":"D5","anchor":"L4","step":"free","version":4,"text":"Before each AI tool started, you measured the time or error count of its task.","next_step":"For each tool, name its workflow and count that workflow's time or errors for 2 weeks."},{"id":"WRK-03","domain":"workflow","maps_to":"D5","anchor":"L4","step":"free","version":3,"text":"For each AI tool, you wrote down who does what differently now.","next_step":"For each tool, name its workflow and count that workflow's time or errors for 2 weeks."},{"id":"DAT-01","domain":"data","maps_to":"D4","anchor":"L3","step":"free","version":4,"text":"Each AI tool reads from your EHR without staff copying data by hand.","next_step":"Ask each vendor which EHR fields its tool reads and writes, and for a monthly use report."},{"id":"DAT-02","domain":"data","maps_to":"D5","anchor":"L4","step":"free","version":4,"text":"For each AI tool, you can get a monthly report of its work volume, such as notes drafted or calls handled.","next_step":"Ask each vendor which EHR fields its tool reads and writes, and for a monthly use report."},{"id":"DAT-03","domain":"data","maps_to":"D5","anchor":"L3","step":"free","version":3,"text":"You can see who uses each AI tool and how often.","next_step":"Ask each vendor which EHR fields its tool reads and writes, and for a monthly use report."},{"id":"PPL-01","domain":"people","maps_to":"D6","anchor":"L3","step":"free","version":4,"text":"More than half of the staff each AI tool was bought for use it each week.","next_step":"Count last week's users of each tool, check each patient-care tool for bias, and ask clinicians before the next purchase."},{"id":"PPL-04","domain":"people","maps_to":"D7","anchor":"L4","step":"free","version":2,"text":"For each AI tool that supports patient care decisions, you asked the vendor in writing whether it uses race, color, national origin, sex, age or disability as an input.","next_step":"Count last week's users of each tool, check each patient-care tool for bias, and ask clinicians before the next purchase.","group":"AI rules"},{"id":"PPL-03","domain":"people","maps_to":"D6","anchor":"L3","step":"free","version":3,"text":"For each AI tool that clinicians use, at least 1 of them tested it before the purchase.","next_step":"Count last week's users of each tool, check each patient-care tool for bias, and ask clinicians before the next purchase."},{"id":"BUY-01","domain":"buyer","maps_to":"D8","anchor":"L3","step":"free","version":4,"text":"For each AI tool, you have a written yearly cost that includes fees, add-ons and staff time.","next_step":"Add up each tool's yearly cost, set the dollar return it must reach, and set a keep-or-stop date. Put each tool on one project list with an owner and a go, hold or stop date."},{"id":"BUY-02","domain":"buyer","maps_to":"D8","anchor":"L4","step":"free","version":4,"text":"You compared each AI tool's cost with a measured return in dollars.","next_step":"Add up each tool's yearly cost, set the dollar return it must reach, and set a keep-or-stop date. Put each tool on one project list with an owner and a go, hold or stop date."},{"id":"BUY-03","domain":"buyer","maps_to":"D8","anchor":"L4","step":"free","version":3,"text":"You set a date to decide whether to keep or stop each AI tool.","next_step":"Add up each tool's yearly cost, set the dollar return it must reach, and set a keep-or-stop date. Put each tool on one project list with an owner and a go, hold or stop date."},{"id":"PMO-01","domain":"oversight","maps_to":"D7","anchor":"L3","step":"free","version":2,"text":"Each open AI or IT project is on 1 list with a named owner.","next_step":"List every open AI and IT project, name 1 owner for each, and review the list with your leaders once a month.","group":"Project oversight"},{"id":"PMO-02","domain":"oversight","maps_to":"D7","anchor":"L4","step":"free","version":2,"text":"One person or group decides which new AI tools and projects start, hold or stop.","next_step":"List every open AI and IT project, name 1 owner for each, and review the list with your leaders once a month.","group":"Project oversight"},{"id":"PMO-03","domain":"oversight","maps_to":"D7","anchor":"L4","step":"free","version":1,"text":"Your leaders review each open project's status at a set time each month.","next_step":"List every open AI and IT project, name 1 owner for each, and review the list with your leaders once a month.","group":"Project oversight"},{"id":"SC-D1-01","maps_to":"D1","step":"scorecard","version":2,"kind":"statement","text":"Each provider's patients can complete intake forms online before the visit."},{"id":"SC-D1-02","maps_to":"D1","step":"scorecard","version":1,"kind":"statement","text":"Each provider's schedule uses a waitlist to fill canceled slots."},{"id":"SC-D1-03","maps_to":"D1","step":"scorecard","version":2,"kind":"statement","text":"Each front desk role has a written procedure."},{"id":"SC-D1-04","maps_to":"D1","step":"scorecard","version":2,"kind":"statement","text":"Each site has 1 named person who decides schedule changes."},{"id":"SC-D1-05","maps_to":"D1","step":"scorecard","version":1,"kind":"poll","scored":false,"benchmark":"mgma_self_schedule","text":"About what share of your patients schedule their own visits online?","find_out":"Find out what share of your patients schedule their own visits online.","options":[{"value":"u25","label":"Under 25%","place":"{REVISION NEEDED HERE}"},{"value":"25-50","label":"25 to 50%","place":"{REVISION NEEDED HERE}"},{"value":"51-75","label":"51 to 75%","place":"{REVISION NEEDED HERE}"},{"value":"o75","label":"Over 75%","place":"{REVISION NEEDED HERE}"},{"value":"notsure","label":"Not sure","place":"Find out what share of your patients self-schedule to see where you stand."}]},{"id":"SC-D2-01","maps_to":"D2","step":"scorecard","version":2,"kind":"statement","text":"Each provider's charges reach billing within 1 business day of the visit."},{"id":"SC-D2-02","maps_to":"D2","step":"scorecard","version":1,"kind":"statement","text":"You track the clean claim rate for each payer every month."},{"id":"SC-D2-03","maps_to":"D2","step":"scorecard","version":2,"kind":"statement","text":"You have a report from the last 12 months that shows each major payer's share of your revenue."},{"id":"SC-D2-04","maps_to":"D2","step":"scorecard","version":2,"kind":"statement","text":"Each billing step (charge entry, claims, payment posting, follow-up) has a written procedure."},{"id":"SC-D2-06","maps_to":"D2","step":"scorecard","version":1,"kind":"statement","text":"Staff check insurance eligibility for each scheduled visit before the visit date."},{"id":"SC-D2-07","maps_to":"D2","step":"scorecard","version":1,"kind":"statement","text":"Each prior authorization request is on a list with its send date and its answer date."},{"id":"SC-D2-05","maps_to":"D2","step":"scorecard","version":2,"kind":"poll","scored":false,"benchmark":"mgma_rcm_automation","text":"This year, your revenue cycle is moving toward:","find_out":"Find out which way your revenue cycle is moving this year: more automation, no change or more manual work.","options":[{"value":"auto","label":"More automation","place":"{REVISION NEEDED HERE}"},{"value":"same","label":"No major change","place":"{REVISION NEEDED HERE}"},{"value":"manual","label":"More manual work","place":"{REVISION NEEDED HERE}"},{"value":"notsure","label":"Not sure","place":"Find out which way your revenue cycle is moving to see where you stand."}]},{"id":"SC-D3-01","maps_to":"D3","step":"scorecard","version":1,"kind":"statement","text":"You log each denial with its payer and reason.","help":"If a billing company does this, answer for the company."},{"id":"SC-D3-02","maps_to":"D3","step":"scorecard","version":3,"kind":"statement","text":"Staff take a first action on each denial within 2 business days of receiving it.","help":"If a billing company does this, answer for the company. Source for 2 business days: HFMA, Ask the Expert: Rebilling Denials (2015, updated 2022)."},{"id":"SC-D3-03","maps_to":"D3","step":"scorecard","version":2,"kind":"statement","text":"Each of your top 5 denial reasons has a named person who works to prevent it.","help":"If a billing company does this, answer for the company."},{"id":"SC-D3-04","maps_to":"D3","step":"scorecard","version":2,"kind":"statement","text":"A second person audits a sample of the coding of each person who codes, at least once a year."},{"id":"SC-D3-05","maps_to":"D3","step":"scorecard","version":1,"kind":"poll","scored":false,"benchmark":"mgma_rcm_leak","text":"Where does your revenue cycle lose the most money?","find_out":"Find out where your revenue cycle loses the most money.","options":[{"value":"denials","label":"Denials and appeals","place":"{REVISION NEEDED HERE}"},{"value":"front","label":"Front end (registration and eligibility)","place":"{REVISION NEEDED HERE}"},{"value":"billing","label":"Billing and collections","place":"{REVISION NEEDED HERE}"},{"value":"coding","label":"Coding","place":"{REVISION NEEDED HERE}"},{"value":"posting","label":"Charge posting","place":"{REVISION NEEDED HERE}"},{"value":"notsure","label":"Not sure","place":"Find out where your revenue cycle loses the most money to see where you stand."}]},{"id":"SC-D4-01","maps_to":"D4","step":"scorecard","version":2,"kind":"statement","text":"Each report you run every month comes from the EHR or practice management system with no rework in a spreadsheet."},{"id":"SC-D4-02","maps_to":"D4","step":"scorecard","version":2,"kind":"statement","text":"Each system that holds patient information is in a security risk analysis from the last 12 months."},{"id":"SC-D4-03","maps_to":"D4","step":"scorecard","version":1,"kind":"statement","text":"Each outside result you rely on, such as labs, arrives in the EHR by interface."},{"id":"SC-D4-04","maps_to":"D4","step":"scorecard","version":1,"kind":"statement","text":"Staff use each EHR module your practice pays for."},{"id":"SC-D4-05","maps_to":"D4","step":"scorecard","version":1,"kind":"poll","scored":false,"benchmark":"mgma_workarounds","text":"How often do your clinicians use workarounds in the EHR or practice management system?","find_out":"Find out how often your clinicians use workarounds in the EHR or practice management system.","options":[{"value":"freq","label":"Frequently","place":"{REVISION NEEDED HERE}"},{"value":"some","label":"Sometimes","place":"{REVISION NEEDED HERE}"},{"value":"rare","label":"Rarely","place":"{REVISION NEEDED HERE}"},{"value":"never","label":"Never","place":"{REVISION NEEDED HERE}"},{"value":"notsure","label":"Not sure","place":"{REVISION NEEDED HERE}"}],"help":"A workaround is a step outside the system, such as a paper note or a spreadsheet."},{"id":"SC-D5-01","maps_to":"D5","step":"scorecard","version":2,"kind":"statement","text":"Each software tool your practice pays for has 1 named owner on staff."},{"id":"SC-D5-03","maps_to":"D5","step":"scorecard","version":3,"kind":"statement","text":"More than half of the intended staff use each non-AI software tool started in the past 3 years."},{"id":"SC-D5-05","maps_to":"D5","step":"scorecard","version":1,"kind":"poll","scored":false,"benchmark":"mgma_productivity_shares","text":"Has AI made your providers more productive in the past 2 years?","find_out":"Find out whether AI made your providers more productive in the past 2 years.","options":[{"value":"yes","label":"Yes","place":"{REVISION NEEDED HERE}"},{"value":"no","label":"No","place":"{REVISION NEEDED HERE}"},{"value":"noai","label":"We use no AI","place":"{REVISION NEEDED HERE}"},{"value":"notsure","label":"Not sure","place":"{REVISION NEEDED HERE}"}]},{"id":"SC-D6-01","maps_to":"D6","step":"scorecard","version":1,"kind":"statement","text":"Each new hire follows a written onboarding plan."},{"id":"SC-D6-02","maps_to":"D6","step":"scorecard","version":2,"kind":"statement","text":"Each staff role has training time on the calendar for the next 12 months."},{"id":"SC-D6-03","maps_to":"D6","step":"scorecard","version":2,"kind":"statement","text":"Each team (front desk, clinical, billing) has 1 named person who helps peers learn new systems."},{"id":"SC-D6-04","maps_to":"D6","step":"scorecard","version":2,"kind":"statement","text":"Each job that only 1 person can do today has a trained backup."},{"id":"SC-D6-05","maps_to":"D6","step":"scorecard","version":1,"kind":"poll","scored":false,"benchmark":"mgma_turnover","text":"Your staff turnover this year, against last year, is:","find_out":"Find out how your staff turnover this year compares with last year.","options":[{"value":"higher","label":"Higher","place":"{REVISION NEEDED HERE}"},{"value":"same","label":"About the same","place":"{REVISION NEEDED HERE}"},{"value":"lower","label":"Lower","place":"{REVISION NEEDED HERE}"},{"value":"notsure","label":"Not sure","place":"{REVISION NEEDED HERE}"}]},{"id":"SC-D7-01","maps_to":"D7","step":"scorecard","version":2,"kind":"statement","text":"Each project owner has a written spending limit that the owner can approve alone.","group":"Project oversight"},{"id":"SC-D7-02","maps_to":"D7","step":"scorecard","version":2,"kind":"statement","text":"Leaders answer each new project request by a date they set when the request arrives.","group":"Project oversight"},{"id":"SC-D7-03","maps_to":"D7","step":"scorecard","version":2,"kind":"statement","text":"Each project has a named physician sponsor.","group":"Project oversight"},{"id":"SC-D7-04","maps_to":"D7","step":"scorecard","version":2,"kind":"statement","text":"Each project has a written rule for who decides when the owner cannot.","group":"Project oversight"},{"id":"SC-D7-05","maps_to":"D7","step":"scorecard","version":2,"kind":"poll","text":"Of the projects you finished in the past 2 years, how many finished by the planned date?","scored":false,"find_out":"Find out how many of your projects of the past 2 years finished by the planned date.","options":[{"value":"all","label":"All","place":""},{"value":"most","label":"Most","place":""},{"value":"half","label":"About half","place":""},{"value":"few","label":"A few","place":""},{"value":"none","label":"None","place":""},{"value":"noplan","label":"No planned dates","place":""},{"value":"notsure","label":"Not sure","place":""}],"group":"Project oversight"},{"id":"SC-D8-01","maps_to":"D8","step":"scorecard","version":2,"kind":"statement","text":"Each technology purchase this year came from a technology budget set before the year started."},{"id":"SC-D8-02","maps_to":"D8","step":"scorecard","version":2,"kind":"statement","text":"You calculated the yearly staff cost of each workflow you plan to automate."},{"id":"SC-D8-03","maps_to":"D8","step":"scorecard","version":2,"kind":"statement","text":"Leaders compared actual results with the budget in each of the last 12 months."},{"id":"SC-D8-04","maps_to":"D8","step":"scorecard","version":2,"kind":"statement","text":"Each month, you have a report of your net collection rate."},{"id":"SC-D8-05","maps_to":"D8","step":"scorecard","version":2,"kind":"poll","scored":false,"benchmark":"mgma_operating_costs","text":"Your operating costs so far this year, against last year, are:","find_out":"Find out how your operating costs this year compare with last year.","options":[{"value":"higher","label":"Higher","place":"{REVISION NEEDED HERE}"},{"value":"same","label":"About the same","place":"{REVISION NEEDED HERE}"},{"value":"lower","label":"Lower","place":"{REVISION NEEDED HERE}"},{"value":"notsure","label":"Not sure","place":"Find out how your operating costs compare with last year to see where you stand."}]}]},"scale":{"answers":{"all":100,"most":75,"half":50,"few":25,"none":0,"notsure":0,"na":null},"mapping_rule":"Domain percent = average of All 100, Most 75, About half 50, A few 25, None 0, Not sure 0. Does not apply is left out. Rubric level: 0 to 24% = 1, 25 to 49% = 2, 50 to 74% = 3, 75 to 100% = 4. Level 5 needs evidence, so only the Assessment can give it. A domain with half or more Not sure answers is Unknown. In the ScoreCard tier it counts as Level 1.","level_bands":[{"min":75,"level":4},{"min":50,"level":3},{"min":25,"level":2},{"min":0,"level":1}],"levels":{"1":"Critical Gap","2":"Significant Gap","3":"Functional Baseline","4":"Strong Foundation"},"unknown_label":"Unknown: find out first","tie_order":["governance","buyer","oversight","workflow","data","people"],"tiers":[{"min":3.5,"name":"Well-Positioned","explain":"Your practice has the basics in place to run its AI tools well.","decision":"Keep your tools. Pick the next task to hand to software, and measure it first."},{"min":2.5,"name":"Functional Baseline","explain":"Your practice has some basics in place, and some gaps that limit its AI tools.","decision":"Fix the 2 lowest domains in the next 90 days. Then decide which tools to keep or stop."},{"min":1.5,"name":"Significant Gaps","explain":"Your practice has gaps that put the value of its AI tools at risk.","decision":"Hold new AI purchases. Close the 2 lowest gaps first."},{"min":0,"name":"Critical State","explain":"Your practice is missing the basics that keep its AI tools safe and worth their cost.","decision":"Hold new AI purchases. Close the 2 lowest gaps first."}],"unknown_tier":{"name":"Unknown","explain":"You answered Not sure to half or more of the statements in every domain, so the check cannot score your practice yet.","decision":"Find out the answers in the list below. Then take the check again."},"review_first":{"question":"GOV-04","when":["none","notsure"],"domain":"First, staff review","next_step":"Make staff check AI output before it goes in the chart or to a payer. Put this rule in your AI use policy."},"benchmarks":{"mgma_ai_in_visits":{"line":"{REVISION NEEDED HERE}","source":"{REVISION NEEDED HERE}","date":"Aug 4, 2026","n":189,"url":"{REVISION NEEDED HERE}"},"mgma_productivity":{"line":"{REVISION NEEDED HERE}","source":"{REVISION NEEDED HERE}","date":"May 12, 2026","n":257,"url":"{REVISION NEEDED HERE}","stat_id":"S0230"},"mgma_ai_policy":{"line":"{REVISION NEEDED HERE}","source":"{REVISION NEEDED HERE}","date":"Jan 20, 2026","n":328,"url":"{REVISION NEEDED HERE}","place":{"question":"GOV-01","by_answer":{"all":"{REVISION NEEDED HERE}","none":"{REVISION NEEDED HERE}","notsure":"Find out whether each AI tool is named in a written policy.","most":"{REVISION NEEDED HERE}","half":"{REVISION NEEDED HERE}","few":"{REVISION NEEDED HERE}"}},"stat_id":"S0215"},"mgma_role_redesign":{"line":"{REVISION NEEDED HERE}","source":"{REVISION NEEDED HERE}","date":"Jun 2, 2026","n":260,"url":"{REVISION NEEDED HERE}","place":{"question":"WRK-03","by_answer":{"all":"{REVISION NEEDED HERE}","none":"{REVISION NEEDED HERE}","notsure":"Find out who does what differently for each AI tool.","most":"{REVISION NEEDED HERE}","half":"{REVISION NEEDED HERE}","few":"{REVISION NEEDED HERE}"}},"stat_id":"S0233"},"mgma_work_shift":{"line":"{REVISION NEEDED HERE}","source":"{REVISION NEEDED HERE}","date":"Aug 4, 2026","n":189,"url":"{REVISION NEEDED HERE}","place":{"question":"BUY-02","by_answer":{"all":"You compared each tool's cost with a measured return, so you can say which group your practice is in.","none":"You have not compared any tool's cost with a measured return, so you cannot yet say which group your practice is in.","notsure":"Find out whether anyone compared each tool's cost with a measured return.","most":"You have not compared every tool's cost with a measured return, so you cannot yet say which group your practice is in.","half":"You have not compared every tool's cost with a measured return, so you cannot yet say which group your practice is in.","few":"You have not compared every tool's cost with a measured return, so you cannot yet say which group your practice is in."}}},"mgma_access_targets":{"line":"{REVISION NEEDED HERE}","source":"{REVISION NEEDED HERE}","date":"Feb 10, 2026","n":177,"url":"{REVISION NEEDED HERE}"},"mgma_self_schedule":{"line":"{REVISION NEEDED HERE}","source":"{REVISION NEEDED HERE}","date":"Jul 29, 2025","n":244,"url":"{REVISION NEEDED HERE}","stat_id":"S0192"},"mgma_portal_cover":{"line":"{REVISION NEEDED HERE}","source":"{REVISION NEEDED HERE}","date":"Oct 27, 2026","n":238,"url":"{REVISION NEEDED HERE}","stat_id":"S0252"},"mgma_rcm_automation":{"line":"{REVISION NEEDED HERE}","source":"{REVISION NEEDED HERE}","date":"Oct 20, 2026","n":214,"url":"{REVISION NEEDED HERE}","stat_id":"S0251"},"mgma_ai_coding":{"line":"{REVISION NEEDED HERE}","source":"{REVISION NEEDED HERE}","date":"Apr 7, 2026","n":256,"url":"{REVISION NEEDED HERE}","stat_id":"S0225"},"mgma_rcm_leak":{"line":"{REVISION NEEDED HERE}","source":"{REVISION NEEDED HERE}","date":"Jan 6, 2026","n":288,"url":"{REVISION NEEDED HERE}","stat_id":"S0213"},"mgma_prior_auth":{"line":"Medicare Advantage insurers fully or partly denied 7.7% of prior authorization requests in 2024 (4.1 million of about 53 million).","source":"KFF","date":"2024 data","n":null,"url":"https://www.kff.org/medicare/medicare-advantage-insurers-made-nearly-53-million-prior-authorization-determinations-in-2024/"},"mgma_workarounds":{"line":"{REVISION NEEDED HERE}","source":"{REVISION NEEDED HERE}","date":"Jul 21, 2026","n":216,"url":"{REVISION NEEDED HERE}","stat_id":"S0240"},"mgma_cyber":{"line":"{REVISION NEEDED HERE}","source":"{REVISION NEEDED HERE}","date":"Oct 6, 2026","n":238,"url":"{REVISION NEEDED HERE}","stat_id":"S0249"},"mgma_turnover":{"line":"In health care and social assistance, 2.0% of workers quit their jobs in September 2026 (preliminary, seasonally adjusted).","source":"U.S. Bureau of Labor Statistics, Job Openings and Labor Turnover Survey, Table 4","date":"Sep 2026","n":null,"url":"https://www.bls.gov/news.release/jolts.htm"},"mgma_ma_hiring":{"line":"The U.S. had 833,900 medical assistant jobs in 2025. BLS projects 13% growth from 2025 to 2035. Median pay was $45,690 in May 2025.","source":"U.S. Bureau of Labor Statistics, Occupational Outlook Handbook","date":"2025","n":null,"url":"https://www.bls.gov/ooh/healthcare/medical-assistants.htm"},"mgma_operating_costs":{"line":"{REVISION NEEDED HERE}","source":"{REVISION NEEDED HERE}","date":"Jun 23, 2026","n":251,"url":"{REVISION NEEDED HERE}","stat_id":"S0236"},"mgma_rate_increase":{"line":"{REVISION NEEDED HERE}","source":"{REVISION NEEDED HERE}","date":"Aug 25, 2026","n":203,"url":"{REVISION NEEDED HERE}","stat_id":"S0245"},"mgma_productivity_shares":{"line":"{REVISION NEEDED HERE}","source":"{REVISION NEEDED HERE}","date":"May 12, 2026","n":257,"url":"{REVISION NEEDED HERE}","stat_id":"S0230"}},"neutral_line":"We sell no AI products and take no vendor fees. We bill only for our time. We sell the Assessment. Your result can show that you do not need it yet.","next_step_offer":"{REVISION NEEDED HERE}","poll_note":"{REVISION NEEDED HERE}","poll_max_age_days":365},"setup":{"id":"scorecard","name":"Free Practice Check","template":"template_scorecard.html","runner":"runner_scorecard.js","question":"Where does your practice stand in the 8 areas the Assessment measures before an AI project?","intro":"The Free Practice Check reports how many of 55 operating practices your practice says it has in place today, in 8 areas. It is free and needs no meeting. 2 setup questions, then 63 short statements in 8 domains. Plan 30 to 40 minutes. The practice administrator answers. Ask your billing lead about D2 and D3 and your owner about D7. Have these reports ready: scheduling, A/R aging, denials, staff turnover and your technology budget. To fill it in with others first, print this page. Your answers save in this browser as you go.","prefilled_line":"Your earlier answers are filled in. Check them and change any that changed.","answer_prompt":"For each statement, pick how many of the things it names it is true for today. Not sure scores the same as None, so find out when you can. Does not apply leaves the statement out of your score.","free_label":"","number_hint":"Optional. The Assessment uses it. This report does not compare it or score it.","level_name":"Self-reported level","choices":[["none","None"],["few","A few"],["half","About half"],["most","Most"],["all","All"],["notsure","Not sure"],["na","Does not apply"]],"count":{"text":"How many AI tools does your practice use today? Count paid tools, AI features in your EHR, and free tools that staff use for work.","options":[{"value":"none","label":"None"},{"value":"1","label":"1"},{"value":"2-3","label":"2 to 3"},{"value":"4+","label":"4 or more"},{"value":"notsure","label":"Not sure"}],"notsure_find_out":"List every AI tool your staff use, including free ones."},"free_questions":["GOV-01","GOV-05","GOV-03","GOV-04","GOV-06","GOV-09","GOV-07","GOV-08","WRK-01","WRK-02","WRK-03","DAT-01","DAT-02","DAT-03","PPL-01","PPL-04","PPL-03","BUY-01","BUY-02","BUY-03","PMO-01","PMO-02","PMO-03"],"none_free":["PMO-01","PMO-02","PMO-03"],"find_out_prefix":"Find out whether ","no_ai_note":"Your practice uses no AI tools yet. The AI tool statements show as Not started and are left out. They do not lower your result.","domains":[{"key":"D1","name":"Front office operations","main":"mgma_self_schedule","context":"mgma_portal_cover","number":{"id":"NUM-D1","label":"Appointment fill rate last month (%): filled slots divided by open slots","kind":"pct"},"next_step":"Pick 1 provider's schedule. Turn on online intake and a waitlist for it, and write the front desk procedure for it.","assess_next":"Beacon reviews your answers and your fill rate, and names 1 owner and the first fix.","first_step":"Turn on online intake and a waitlist for 1 provider's schedule."},{"key":"D2","name":"Revenue operations","main":"mgma_rcm_automation","context":"mgma_ai_coding","number":{"id":"NUM-D2","label":"Days in A/R at last month end: total A/R divided by average daily charges","kind":"num"},"next_step":"Get each provider's charges to billing within 1 business day, check eligibility before each visit, and start a monthly clean claim report for each payer.","assess_next":"Beacon reviews your answers and your days in A/R, and names 1 owner and the first fix.","first_step":"Get each provider's charges to billing within 1 business day."},{"key":"D3","name":"Denial management","main":"mgma_rcm_leak","context":"mgma_prior_auth","number":{"id":"NUM-D3","label":"First-pass denial rate, last 3 months (%): claims denied on first submission divided by claims submitted","kind":"pct"},"next_step":"Start a denial log with payer and reason, take a first action on each denial within 2 business days of receiving it, and name an owner for each top denial reason.","assess_next":"Beacon reviews your answers and your denial rate, and names 1 owner and the first fix.","first_step":"Start a denial log with payer and reason."},{"key":"D4","name":"Technology infrastructure","main":"mgma_workarounds","context":"mgma_cyber","number":{"id":"NUM-D4","label":"Outside systems that exchange data with your EHR by interface (count)","kind":"num"},"next_step":"Do a security risk analysis of each system that holds patient information. List the reports your leaders need each month and ask your EHR vendor which can run with no spreadsheet rework.","assess_next":"Beacon reviews your answers and your interface count, and names 1 owner and the first fix.","first_step":"Do a security risk analysis of each system that holds patient information."},{"key":"D5","name":"AI and digital tool adoption","main":"mgma_productivity_shares","context":"mgma_role_redesign","number":{"id":"NUM-D5","label":"Of the staff your main AI tool was bought for, the share who used it last week (%)","kind":"pct"},"next_step":"Name 1 owner for each software tool, and write the result each AI tool must reach before it starts.","assess_next":"Beacon reviews your answers and your AI tool use, and names 1 owner and the first fix.","first_step":"Name 1 owner for each software tool."},{"key":"D6","name":"Staff readiness","main":"mgma_turnover","context":null,"number":{"id":"NUM-D6","label":"Staff turnover in the last 12 months (%): staff who left divided by average staff count","kind":"pct"},"next_step":"Write a 1-page onboarding plan, name a trained backup for each job only 1 person can do, and pick 1 peer helper in each team.","assess_next":"Beacon reviews your answers and your staff turnover, and names 1 owner and the first fix.","first_step":"Write a 1-page onboarding plan."},{"key":"D7","name":"Leadership and governance","main":"mgma_ai_policy","main_question":"GOV-01","context":null,"sub_lines":{"groups":["AI rules","Project oversight"]},"number":{"id":"NUM-D7","label":"Average days from a project request to a decision, last 12 months","kind":"num"},"next_step":"Name 1 owner for each open project, set a date to answer each new request, and write who decides when the owner cannot.","assess_next":"Beacon reviews your answers and your days to a decision, and names 1 owner and the first fix.","first_step":"Name 1 owner for each open project."},{"key":"D8","name":"Financial health","main":"mgma_operating_costs","context":"mgma_rate_increase","number":{"id":"NUM-D8","label":"Bad debt and avoidable write-offs, without contractual adjustments, as a share of gross charges for the last 12 months (%)","kind":"pct"},"next_step":"Set a technology budget before the year starts, compare results with the budget each month, and count the staff time of the workflow you plan to automate.","assess_next":"Beacon reviews your answers and your write-off share, and names 1 owner and the first fix.","first_step":"Set a technology budget before the year starts."}],"tie_order":["D7","D8","D3","D2","D1","D4","D5","D6"],"gap_count":3,"tiers":[{"min":3.5,"name":"Well-Positioned","explain":"Your practice reports the basics in place in most domains.","decision":"Close the 3 lowest domains in the next 90 days. Then measure the first task you want to hand to software."},{"min":2.5,"name":"Partial Foundation","explain":"Your practice reports some basics in place, and gaps that would slow an AI project.","decision":"Fix the 3 lowest domains in the next 90 days, before you add tools."},{"min":1.5,"name":"Significant Gaps","explain":"Your answers show gaps in your operations.","decision":"Close your 3 lowest domains before you buy."},{"min":0,"name":"Critical State","explain":"Your answers show missing basics in most domains.","decision":"Fix your 3 lowest domains before you buy."}],"unknown_tier":{"name":"Unknown","explain":"Fewer than 5 domains have statements that apply to your practice. The check cannot give an overall result.","decision":"Check your Does not apply answers. Then take the check again."},"level_note":"Levels come from your own answers. A domain with half or more Not sure answers is Unknown. It counts as Level 1 in your tier until you find out the answers. The check is new, and its cutoffs are not yet tested against project results. The Assessment checks each level against your reports and can give Level 5.","prefill":{"current":"3","versions":{"2":{"order":["GOV-01","GOV-05","GOV-02","GOV-03","GOV-04","GOV-06","GOV-09","GOV-07","GOV-08","WRK-01","WRK-02","WRK-03","DAT-01","DAT-02","DAT-03","PPL-01","PPL-04","PPL-03","BUY-01","BUY-02","BUY-03","PMO-01","PMO-02","PMO-03"],"rows":{"GOV-01":5,"GOV-05":2,"GOV-02":3,"GOV-03":3,"GOV-04":3,"GOV-06":2,"GOV-09":1,"GOV-07":2,"GOV-08":2,"WRK-01":4,"WRK-02":4,"WRK-03":3,"DAT-01":4,"DAT-02":4,"DAT-03":3,"PPL-01":4,"PPL-04":2,"PPL-03":3,"BUY-01":4,"BUY-02":4,"BUY-03":3,"PMO-01":2,"PMO-02":2,"PMO-03":1}},"3":{"order":["GOV-01","GOV-05","GOV-02","GOV-03","GOV-04","GOV-06","GOV-09","GOV-07","GOV-08","WRK-01","WRK-02","WRK-03","DAT-01","DAT-02","DAT-03","PPL-01","PPL-04","PPL-03","BUY-01","BUY-02","BUY-03","PMO-01","PMO-02","PMO-03"],"rows":{"GOV-01":5,"GOV-05":2,"GOV-02":3,"GOV-03":3,"GOV-04":3,"GOV-06":2,"GOV-09":1,"GOV-07":2,"GOV-08":2,"WRK-01":5,"WRK-02":4,"WRK-03":3,"DAT-01":4,"DAT-02":4,"DAT-03":3,"PPL-01":4,"PPL-04":2,"PPL-03":3,"BUY-01":4,"BUY-02":4,"BUY-03":3,"PMO-01":2,"PMO-02":2,"PMO-03":1}}}},"hubspot":{"portal":"245756389","form":"12845976-c08a-4641-b497-8bf4c5875bd9"},"contact":{"heading":"Enter your details to see your results","fields":[["firstname","First name","given-name"],["lastname","Last name","family-name"],["company","Practice name","organization"],["email","Email","email"]],"privacy":"We email you a link to your report. Your details go to Beacon IT Advisory only. No list, no sharing.","error":"Your results did not save, so no email will come. Your report shows below. Save it as a PDF now.","role":{"id":"role","label":"Your role","options":[["owner","Owner"],["administrator","Administrator"],["manager","Manager"],["other","Other"]]}},"footer":"Beacon IT Advisory · This page saves your answers, the numbers you enter, your result and your contact details so Beacon can follow up. It asks for no patient information. Every number field is optional. Until you submit, your answers stay only in this browser.","none_skip":[],"min_scored_domains":5,"consent":"Before you start: when you submit, Beacon IT Advisory keeps a copy of your answers and your result to follow up with you. The check is new and self-reported. It is not legal advice.","setup":{"heading":"About your practice","note":"Some answers mark a statement Does not apply. You can change it.","na_label":"Does not apply (from your setup answer)","questions":[{"id":"SET-BILL","text":"Who does your billing?","options":[{"value":"inhouse","label":"Our staff"},{"value":"company","label":"A billing company","na":["SC-D2-04"]},{"value":"both","label":"Both"}]},{"id":"SET-CODE","text":"Who codes your visits?","options":[{"value":"providers","label":"Providers code their own"},{"value":"staff","label":"Staff coders"},{"value":"company","label":"A billing company","na":["SC-D3-04"]}]}]},"question_set_version":"2.1, frozen 2026-11-20 until lifted","product":"free-practice-check","button":"See my results","results_link":{"hubspot_field":"fpc_report_link","current":"1","note":"Freeze rule: a version never changes once live. After any row is added, removed or reworded, add a new version with the new order and row versions and make it current. Old versions stay so old links keep working. test_scorecard.js fails until the current version matches the question bank.","versions":{"1":{"order":["GOV-01","GOV-05","GOV-03","GOV-04","GOV-06","GOV-09","GOV-07","GOV-08","WRK-01","WRK-02","WRK-03","DAT-01","DAT-02","DAT-03","PPL-01","PPL-04","PPL-03","BUY-01","BUY-02","BUY-03","PMO-01","PMO-02","PMO-03","SC-D1-01","SC-D1-02","SC-D1-03","SC-D1-04","SC-D1-05","SC-D2-01","SC-D2-02","SC-D2-03","SC-D2-04","SC-D2-06","SC-D2-07","SC-D2-05","SC-D3-01","SC-D3-02","SC-D3-03","SC-D3-04","SC-D3-05","SC-D4-01","SC-D4-02","SC-D4-03","SC-D4-04","SC-D4-05","SC-D5-01","SC-D5-03","SC-D5-05","SC-D6-01","SC-D6-02","SC-D6-03","SC-D6-04","SC-D6-05","SC-D7-01","SC-D7-02","SC-D7-03","SC-D7-04","SC-D7-05","SC-D8-01","SC-D8-02","SC-D8-03","SC-D8-04","SC-D8-05"],"rows":{"GOV-01":5,"GOV-05":2,"GOV-03":3,"GOV-04":3,"GOV-06":2,"GOV-09":1,"GOV-07":2,"GOV-08":2,"WRK-01":5,"WRK-02":4,"WRK-03":3,"DAT-01":4,"DAT-02":4,"DAT-03":3,"PPL-01":4,"PPL-04":2,"PPL-03":3,"BUY-01":4,"BUY-02":4,"BUY-03":3,"PMO-01":2,"PMO-02":2,"PMO-03":1,"SC-D1-01":2,"SC-D1-02":1,"SC-D1-03":2,"SC-D1-04":2,"SC-D1-05":1,"SC-D2-01":2,"SC-D2-02":1,"SC-D2-03":2,"SC-D2-04":2,"SC-D2-06":1,"SC-D2-07":1,"SC-D2-05":2,"SC-D3-01":1,"SC-D3-02":3,"SC-D3-03":2,"SC-D3-04":2,"SC-D3-05":1,"SC-D4-01":2,"SC-D4-02":2,"SC-D4-03":1,"SC-D4-04":1,"SC-D4-05":1,"SC-D5-01":2,"SC-D5-03":3,"SC-D5-05":1,"SC-D6-01":1,"SC-D6-02":2,"SC-D6-03":2,"SC-D6-04":2,"SC-D6-05":1,"SC-D7-01":2,"SC-D7-02":2,"SC-D7-03":2,"SC-D7-04":2,"SC-D7-05":2,"SC-D8-01":2,"SC-D8-02":2,"SC-D8-03":2,"SC-D8-04":2,"SC-D8-05":2}}},"saved_line":"This is your saved report from {date}.","changed_line":"{n} statements were reworded after you answered. Your report uses your answers as you gave them.","added_line":"{n} statements were added after you answered. They are left out of this report.","old_line":"This results link is from an older version of the check and cannot open. Take the check again below.","bad_line":"This results link is not complete. Check that you copied all of it, or take the check again below.","missing_line":"Your results link did not come through. Open this page in the browser you used for the check, or take the check again below.","link_label":"Your results link. Bookmark it to open this report again:","live_page":"https://beaconitadvisory.github.io/fpcx0y4vo/scorecard.html","email":{"note":"HubSpot form follow-up email for form 12845976. Paste the subject and body. Insert the link with Personalize, contact property fpc_report_link, and set its default value to default_link, so a blank field still sends a working link.","subject":"Your Free Practice Check report","body":["Hi {firstname},","Thanks for taking the Free Practice Check. Your report opens from this link: {fpc_report_link}","On the report page, click Save as PDF to keep a copy. Bookmark the link to open the report again.","The report ends with what the $599 Assessment adds. To start it, reply to this email.","Beacon IT Advisory"],"default_link":"https://beaconitadvisory.github.io/fpcx0y4vo/scorecard.html#missing"}},"assessment":{"heading":"The $599 Assessment","video_url":null,"video_note":"Video coming soon.","lines":["This check shows what your practice says about itself. The Assessment adds Beacon's review.","Beacon reviews your answers and the numbers you gave, and scores each of the 8 domains. You get 1 written report: findings, then next steps and remediation.","There is no meeting, and the price is $599."],"cta":"To start, reply to the email that sent you this link."}},"build":"2026-12-10 15:43"};</script>
+<script>// Free-tool scoring engine. Pure functions, no DOM. Shared by the page and the test script.
+// Spec: outputs/design_181_free-tool-engine_2026-11-04.md (vault), sections 1 and 2.
+var Engine = (function () {
+  function lowerFirst(s) { return s.charAt(0).toLowerCase() + s.slice(1); }
+
+  function score(bank, scale, setup, answers) {
+    var count = answers.COUNT;
+    var opt = setup.count.options.filter(function (o) { return o.value === count; })[0];
+    if (!opt) throw new Error("Missing answer: COUNT");
+    var none = count === "none";
+    // "None" tools: short path, only the project oversight statements (ruling 84).
+    var active = none ? setup.none_questions : setup.questions;
+    var taskOpt = setup.task.options.filter(function (o) { return o.value === answers.TASK; })[0];
+    if (!taskOpt) throw new Error("Missing answer: TASK");
+    var tb = scale.benchmarks[setup.task.benchmark];
+    if (!tb) throw new Error("Unknown benchmark key: " + setup.task.benchmark);
+    var task = { heading: setup.task.heading, label: taskOpt.label, line: taskOpt.line, peer: shown(tb) ? tb : null };
+    var byId = {};
+    bank.questions.forEach(function (q) { byId[q.id] = q; });
+    var domainInfo = {};
+    bank.domains.forEach(function (d) { domainInfo[d.key] = d; });
+
+    // Domains in the order the setup lists their questions.
+    var order = [], doms = {};
+    active.forEach(function (id) {
+      var q = byId[id];
+      if (!q) throw new Error("Unknown question id: " + id);
+      if (!doms[q.domain]) {
+        doms[q.domain] = { key: q.domain, name: domainInfo[q.domain].name, points: 0, notSure: 0,
+                           questions: [], next_step: q.next_step };
+        order.push(q.domain);
+      }
+      var a = answers[id];
+      if (!(a in scale.answers)) throw new Error("Missing answer: " + id);
+      doms[q.domain].questions.push(q);
+      if (scale.answers[a] === null) { doms[q.domain].na = (doms[q.domain].na || 0) + 1; return; } // Does not apply: left out.
+      doms[q.domain].points += scale.answers[a]; // "Not sure" scores as None.
+      if (a === "notsure") doms[q.domain].notSure++;
+    });
+
+    var domains = order.map(function (k) {
+      var d = doms[k], n = d.questions.length - (d.na || 0);
+      d.percent = n ? Math.round(d.points / n) : null;
+      d.unknown = !n || d.notSure * 2 >= n;
+      if (d.unknown) { d.level = null; d.label = d.percent === null ? "Does not apply" : scale.unknown_label; }
+      else {
+        d.level = scale.level_bands.filter(function (b) { return d.percent >= b.min; })[0].level;
+        d.label = scale.levels[String(d.level)];
+      }
+      d.rank = scale.tie_order.indexOf(k);
+      return d;
+    });
+
+    var scored = domains.filter(function (d) { return !d.unknown; });
+    var average = null, tier = scale.unknown_tier;
+    if (scored.length) {
+      var sum = scored.reduce(function (s, d) { return s + d.level; }, 0);
+      average = Math.round((sum / scored.length) * 10) / 10;
+      tier = scale.tiers.filter(function (t) { return average >= t.min; })[0];
+    }
+
+    // 2 lowest scored domains by percent; ties follow the fixed tie order.
+    var lowest = scored.slice().sort(function (a, b) {
+      return (a.percent - b.percent) || (a.rank - b.rank);
+    }).slice(0, 2);
+
+    var plan = lowest.map(function (d) { return { domain: d.name, next_step: d.next_step }; });
+    var rf = scale.review_first;
+    if (rf.when.indexOf(answers[rf.question]) >= 0) plan.unshift({ domain: rf.domain, next_step: rf.next_step });
+
+    var findOut = active.filter(function (id) { return answers[id] === "notsure"; })
+      .map(function (id) { return setup.find_out_prefix + lowerFirst(byId[id].text); });
+    if (count === "notsure") findOut.unshift(setup.count.notsure_find_out);
+
+    // One peer line for each of the 2 lowest domains that has one, with a line that places the answer.
+    var peers = lowest.filter(function (d) { return domainInfo[d.key].benchmark; }).map(function (d) {
+      var b = scale.benchmarks[domainInfo[d.key].benchmark];
+      if (!b) throw new Error("Unknown benchmark key: " + domainInfo[d.key].benchmark);
+      var pl = b.place ? b.place.by_answer[answers[b.place.question]] : null;
+      return Object.assign({}, b, { placement: ph(pl) ? null : pl });
+    }).filter(shown);
+    var top = setup.top_benchmarks.map(function (k) {
+      if (!scale.benchmarks[k]) throw new Error("Unknown benchmark key: " + k);
+      return scale.benchmarks[k];
+    }).filter(shown);
+
+    return { none: none, message: none ? setup.count.none_message : null, questions: active, task: task,
+             headline: opt.headline, neutral: scale.neutral_line, average: average, tier: tier,
+             domains: domains, plan: plan, findOut: findOut, peers: peers, top: top, offer: ph(scale.next_step_offer) ? null : scale.next_step_offer };
+  }
+  // HubSpot form body: the 4 contact fields, the result ID and 1 text summary. No free text beyond the contact.
+  // Throws on a missing name or practice, a bad email or an answer outside the allowed values.
+  var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  function hubspotBody(setup, scale, result, answers, resultId, contact, meta) {
+    contact = contact || {};
+    ["firstname", "lastname", "company"].forEach(function (k) {
+      if (!contact[k] || !String(contact[k]).trim()) throw new Error("Missing contact field: " + k);
+    });
+    if (!EMAIL.test(String(contact.email || "").trim())) throw new Error("Bad email");
+    if (!/^[a-z0-9]{6,}$/.test(resultId)) throw new Error("Bad result ID");
+    var counts = setup.count.options.map(function (o) { return o.value; });
+    if (counts.indexOf(answers.COUNT) < 0) throw new Error("Bad count answer");
+    var tasks = setup.task.options.map(function (o) { return o.value; });
+    if (tasks.indexOf(answers.TASK) < 0) throw new Error("Bad task answer");
+    var parts = ["time=" + meta.time, "build=" + meta.build, "count=" + answers.COUNT, "task=" + answers.TASK];
+    {
+      parts.push("answers=" + result.questions.map(function (id) {
+        if (!(answers[id] in scale.answers)) throw new Error("Bad answer: " + id);
+        return id + ":" + answers[id];
+      }).join(","));
+      parts.push("domains=" + result.domains.map(function (d) {
+        return d.name + ":" + (d.unknown ? "Unknown" : d.percent + "%:L" + d.level);
+      }).join(","));
+      parts.push("average=" + (result.average === null ? "none" : result.average.toFixed(1)));
+      parts.push("tier=" + (result.none ? "None" : result.tier.name));
+    }
+    var f = function (name, value) { return { objectTypeId: "0-1", name: name, value: String(value).trim() }; };
+    return { fields: [f("firstname", contact.firstname), f("lastname", contact.lastname), f("company", contact.company),
+                      f("email", contact.email), f("fpc_result_id", resultId), f("fpc_result", parts.join(" | "))] };
+  }
+  // ---- #408 ScoreCard (design outputs/design_408-scorecard_2026-11-14.md, Gate 1 and 3 rulings) ----
+  // Rows: the 24 free rows (scored in the domain their maps_to names) plus the 40 step: scorecard rows.
+  // Poll rows (kind: poll) mirror an MGMA poll; they place the practice and are not scored.
+  function scRows(bank, sc, count) {
+    var free = count === "none" ? sc.none_free : sc.free_questions;
+    var skip = count === "none" ? (sc.none_skip || []) : [];
+    var neu = bank.questions.filter(function (q) { return q.step === "scorecard" && skip.indexOf(q.id) < 0; }).map(function (q) { return q.id; });
+    return free.concat(neu);
+  }
+  // Setup questions (ruling F-1): an answer can mark rows Does not apply. Returns the row IDs it marks.
+  function setupNa(sc, answers) {
+    var out = [];
+    ((sc.setup || {}).questions || []).forEach(function (s) {
+      s.options.forEach(function (o) { if (answers[s.id] === o.value && o.na) out = out.concat(o.na); });
+    });
+    return out;
+  }
+  // Preselects Does not apply on rows the setup marks, and only on rows with no answer yet.
+  // auto = the rows the setup filled before. A row the setup filled and no longer marks is cleared,
+  // but only if it still holds Does not apply, so an answer the practice typed is never erased.
+  function applySetup(sc, answers, auto) {
+    var want = setupNa(sc, answers), keep = [];
+    (auto || []).forEach(function (id) {
+      if (want.indexOf(id) >= 0 && answers[id] === "na") keep.push(id);
+      else if (want.indexOf(id) < 0 && answers[id] === "na") delete answers[id];
+    });
+    want.forEach(function (id) { if (!answers[id]) { answers[id] = "na"; keep.push(id); } });
+    return keep;
+  }
+  function setupDone(sc, answers) {
+    return ((sc.setup || {}).questions || []).every(function (s) {
+      return s.options.some(function (o) { return o.value === answers[s.id]; });
+    });
+  }
+  // asOf (optional Date): MGMA lines older than scale.poll_max_age_days are marked stale and not shown.
+  function scoreCard(bank, scale, sc, answers, asOf) {
+    var count = answers.COUNT;
+    if (!sc.count.options.some(function (o) { return o.value === count; })) throw new Error("Missing answer: COUNT");
+    var byId = {};
+    bank.questions.forEach(function (q) { byId[q.id] = q; });
+    var ids = scRows(bank, sc, count), doms = {};
+    sc.domains.forEach(function (d) {
+      doms[d.key] = { key: d.key, name: d.name, info: d, points: 0, n: 0, notSure: 0,
+                      free: { points: 0, n: 0 }, neu: { points: 0, n: 0 }, groups: {}, held: [], poll: null, na: 0, setupNa: [] };
+    });
+    var fromSetup = setupNa(sc, answers);
+    var findOut = [];
+    if (count === "notsure") findOut.push(sc.count.notsure_find_out);
+    ids.forEach(function (id) {
+      var q = byId[id];
+      if (!q) throw new Error("Unknown question id: " + id);
+      var d = doms[q.maps_to], a = answers[id];
+      if (!d) throw new Error("Unknown domain for " + id);
+      if (q.kind === "poll") {
+        var o = q.options.filter(function (x) { return x.value === a; })[0];
+        if (!o) throw new Error("Missing answer: " + id);
+        d.poll = { question: q.text, answer: o.label, placement: o.place };
+        if (a === "notsure") findOut.push(q.find_out);
+        return;
+      }
+      if (!(a in scale.answers)) throw new Error("Missing answer: " + id);
+      var v = scale.answers[a], part = q.step === "free" ? d.free : d.neu;
+      if (v === null) { d.na++; if (fromSetup.indexOf(id) >= 0) d.setupNa.push(q.text); return; } // Does not apply: left out of the score.
+      d.points += v; d.n++; part.points += v; part.n++;
+      if (q.group) { var gp = d.groups[q.group] = d.groups[q.group] || { points: 0, n: 0 }; gp.points += v; gp.n++; }
+      if (a === "notsure") { d.notSure++; findOut.push(sc.find_out_prefix + lowerFirst(q.text)); }
+      if (a === "none") d.held.push(q.text);
+    });
+    var domains = sc.domains.map(function (info) {
+      var d = doms[info.key];
+      d.percent = d.n ? Math.round(d.points / d.n) : null;
+      d.fromFree = d.free.n ? Math.round(d.free.points / d.free.n) : null;
+      d.fromNew = d.neu.n ? Math.round(d.neu.points / d.neu.n) : null;
+      d.unknown = !d.n || d.notSure * 2 >= d.n;
+      if (d.unknown) { d.level = null; d.label = d.percent === null ? "Does not apply" : scale.unknown_label; }
+      else {
+        d.level = scale.level_bands.filter(function (b) { return d.percent >= b.min; })[0].level;
+        d.label = scale.levels[String(d.level)];
+      }
+      d.rank = sc.tie_order.indexOf(info.key);
+      // MGMA lines: the main poll with its placing sentence, and the second poll as context only.
+      d.main = scale.benchmarks[info.main];
+      if (!d.main) throw new Error("Unknown benchmark key: " + info.main);
+      d.mainStale = stale(scale, d.main, asOf);
+      if (info.main_question) {
+        d.placement = ids.indexOf(info.main_question) >= 0 ? d.main.place.by_answer[answers[info.main_question]] : null;
+      } else d.placement = d.poll ? d.poll.placement : null;
+      d.context = info.context ? scale.benchmarks[info.context] : null;
+      if (info.context && !d.context) throw new Error("Unknown benchmark key: " + info.context);
+      if (d.context && stale(scale, d.context, asOf)) d.context = null;
+      if (d.mainStale || ph(d.placement)) d.placement = null;
+      var num = answers[info.number.id];
+      if (num != null && num !== "") {
+        num = Number(num);
+        if (!isFinite(num) || num < 0 || (info.number.kind === "pct" && num > 100)) throw new Error("Bad number: " + info.number.id);
+        d.number = { label: info.number.label, value: num };
+      } else d.number = null;
+      d.note = info.key === "D5" && count === "none" ? sc.no_ai_note : null;
+      d.next_step = info.next_step; d.assess_next = info.assess_next; d.info_first = info.first_step || null;
+      if (info.sub_lines) d.subLines = info.sub_lines.groups.map(function (g) {
+        var gp = d.groups[g]; return [g, gp && gp.n ? Math.round(gp.points / gp.n) : null];
+      });
+      delete d.points; delete d.free; delete d.neu; delete d.info; delete d.groups;
+      return d;
+    });
+    var scored = domains.filter(function (d) { return !d.unknown; });
+    // Round 2 finding 1 (#433): an Unknown domain counts as Level 1 in the tier. A domain where nothing applies stays out.
+    var inTier = domains.filter(function (d) { return d.n > 0; });
+    var average = null, tier = sc.unknown_tier;
+    // A tier only when enough domains count (finding 16), so 1 domain cannot set it.
+    if (inTier.length && inTier.length >= (sc.min_scored_domains || 1)) {
+      average = Math.round(inTier.reduce(function (s, d) { return s + (d.unknown ? 1 : d.level); }, 0) / inTier.length * 10) / 10;
+      tier = sc.tiers.filter(function (t) { return average >= t.min; })[0];
+    }
+    var gaps = scored.slice().sort(function (a, b) { return (a.percent - b.percent) || (a.rank - b.rank); }).slice(0, sc.gap_count);
+    var plan = gaps.map(function (d) { return { key: d.key, domain: d.name, first_step: d.info_first, next_step: d.next_step, assess_next: d.assess_next }; });
+    var rf = scale.review_first;
+    if (ids.indexOf(rf.question) >= 0 && rf.when.indexOf(answers[rf.question]) >= 0)
+      plan.unshift({ key: null, domain: rf.domain, next_step: rf.next_step, assess_next: null });
+    return { count: count, questions: ids, domains: domains, average: average, tier: tier,
+             gaps: gaps.map(function (d) { return d.key; }), plan: plan, findOut: findOut, neutral: scale.neutral_line,
+             pollNote: ph(scale.poll_note) ? null : (scale.poll_note || null) };
+  }
+  // A line that still holds the placeholder is never shown (#408 build 11/17).
+  var REV = "{REVISION NEEDED HERE}";
+  function ph(s) { return typeof s === "string" && s.indexOf(REV) >= 0; }
+  function shown(b) { return !!b && !ph(b.line) && !ph(b.source) && !ph(b.url); }
+  // The age rule applies to poll lines only (they carry a stat_id). Public data lines have no age limit.
+  function stale(scale, b, asOf) {
+    if (!shown(b)) return true;
+    if (!b.stat_id) return false;
+    if (!asOf || !scale.poll_max_age_days || !b.date) return false;
+    var t = Date.parse(b.date);
+    return isFinite(t) && (asOf.getTime() - t) > scale.poll_max_age_days * 864e5;
+  }
+
+  // Prefill code (Gate 3 ruling 3-1): version . tool count . 1 letter per free row. It lives after # only.
+  var COUNT_CODE = { "none": "n", "1": "1", "2-3": "2", "4+": "4", "notsure": "u" };
+  var ANS_CODE = { all: "a", most: "m", half: "h", few: "f", none: "n", notsure: "u", na: "d" };
+  var PARTIAL = ["most", "half", "few"]; // no meaning for 1 tool
+  function invert(o) { var r = {}; Object.keys(o).forEach(function (k) { r[o[k]] = k; }); return r; }
+  function encodePrefill(version, order, answers) {
+    var cc = COUNT_CODE[answers.COUNT];
+    if (!cc) throw new Error("Bad count answer");
+    return "p=" + version + "." + cc + "." + order.map(function (id) { return ANS_CODE[answers[id]] || "x"; }).join("");
+  }
+  // Returns { answers, prefilled } or null. A bad or unknown code returns null, so the page opens empty.
+  function decodePrefill(bank, sc, hash) {
+    var m = /^#?p=(\d+)\.([n124u])\.([amhfnudx]+)$/.exec(String(hash || ""));
+    if (!m) return null;
+    var ver = sc.prefill.versions[m[1]];
+    if (!ver || m[3].length !== ver.order.length) return null;
+    var count = invert(COUNT_CODE)[m[2]], ans = invert(ANS_CODE), cur = {};
+    bank.questions.forEach(function (q) { cur[q.id] = q.version; });
+    var allowed = count === "none" ? sc.none_free : sc.free_questions;
+    var out = { COUNT: count }, prefilled = [];
+    ver.order.forEach(function (id, i) {
+      var a = ans[m[3].charAt(i)];
+      if (!a || allowed.indexOf(id) < 0 || ver.rows[id] !== cur[id]) return; // a changed row is answered again
+      if (PARTIAL.indexOf(a) >= 0 && count === "1" && sc.none_free.indexOf(id) < 0) return;
+      out[id] = a; prefilled.push(id);
+    });
+    return { answers: out, prefilled: prefilled };
+  }
+  function scorecardBody(sc, scale, result, answers, resultId, contact, meta) {
+    contact = contact || {};
+    ["firstname", "lastname", "company"].forEach(function (k) {
+      if (!contact[k] || !String(contact[k]).trim()) throw new Error("Missing contact field: " + k);
+    });
+    if (!EMAIL.test(String(contact.email || "").trim())) throw new Error("Bad email");
+    if (!/^[a-z0-9]{6,}$/.test(resultId)) throw new Error("Bad result ID");
+    var roles = ((sc.contact || {}).role || { options: [] }).options.map(function (o) { return o[0]; });
+    if (roles.length && roles.indexOf(contact.role) < 0) throw new Error("Missing contact field: role");
+    // #455: the results link goes to HubSpot for the follow-up email. No link, no submission, so the email never goes out blank.
+    var link = String(meta.link || "");
+    if (!/^https?:\/\/[^#\s]+#r=[^\s]+$/.test(link)) throw new Error("Missing results link");
+    var parts = ["product=" + (sc.product || "scorecard"), "role=" + (contact.role || "none"), "time=" + meta.time, "build=" + meta.build, "prefilled=" + (meta.prefilled ? "yes" : "no"),
+                 "count=" + result.count,
+                 "setup=" + ((sc.setup || {}).questions || []).map(function (s) { return s.id + ":" + (answers[s.id] || "none"); }).join(","),
+                 "answers=" + result.questions.map(function (id) { return id + ":" + answers[id]; }).join(","),
+                 "numbers=" + result.domains.filter(function (d) { return d.number; }).map(function (d) { return d.key + ":" + d.number.value; }).join(","),
+                 "domains=" + result.domains.map(function (d) { return d.key + ":" + (d.unknown ? "Unknown" : d.percent + "%:L" + d.level); }).join(","),
+                 "average=" + (result.average === null ? "none" : result.average.toFixed(1)), "tier=" + result.tier.name];
+    var f = function (name, value) { return { objectTypeId: "0-1", name: name, value: String(value).trim() }; };
+    return { fields: [f("firstname", contact.firstname), f("lastname", contact.lastname), f("company", contact.company),
+                      f("email", contact.email), f("fpc_result_id", resultId), f("fpc_result", parts.join(" | ")),
+                      f(sc.results_link.hubspot_field, link)] };
+  }
+
+  // Results link (#455): rebuilds the report from the link alone. It lives after # only, so it never reaches a server.
+  // r=<link version>~<yyyymmdd>~<count>~<setup>~<rows>~<numbers>~<practice name>
+  // Each link version freezes its row order and row wording versions (setup results_link.versions).
+  // A row reworded later keeps its old answer and the report says so. A row added later is left out of the score.
+  function ymd(d) { return d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0"); }
+  function encodeResult(bank, sc, answers, date, company) {
+    var rl = sc.results_link, ver = rl.versions[rl.current], byId = {};
+    bank.questions.forEach(function (q) { byId[q.id] = q; });
+    var cc = COUNT_CODE[answers.COUNT];
+    if (!cc) throw new Error("Bad count answer");
+    var setup = ((sc.setup || {}).questions || []).map(function (s) {
+      var i = s.options.map(function (o) { return o.value; }).indexOf(answers[s.id]);
+      if (i < 0) throw new Error("Missing answer: " + s.id);
+      return String(i);
+    }).join("");
+    var rows = ver.order.map(function (id) {
+      var q = byId[id], a = answers[id];
+      if (q && q.kind === "poll") { var i = q.options.map(function (o) { return o.value; }).indexOf(a); return i < 0 ? "x" : String(i); }
+      return ANS_CODE[a] || "x";
+    }).join("");
+    var nums = sc.domains.map(function (d) {
+      var v = answers[d.number.id];
+      return v == null || v === "" || !isFinite(Number(v)) ? "" : String(Number(v));
+    }).join("_");
+    return "r=" + [rl.current, ymd(date), cc, setup, rows, nums, encodeURIComponent(String(company || "").trim())].join("~");
+  }
+  // Returns { answers, date, company, changed, added } or { error: "bad" | "old" } or null when the hash is not a results link.
+  function decodeResult(bank, sc, hash) {
+    var h = String(hash || "").replace(/^#/, "");
+    if (h.indexOf("r=") !== 0) return null;
+    var p = h.slice(2).split("~");
+    if (p.length < 7) return { error: "bad" };
+    var company = p.slice(6).join("~");
+    var ver = sc.results_link.versions[p[0]];
+    if (!ver) return { error: "old" };
+    var count = invert(COUNT_CODE)[p[2]];
+    var dm = /^(\d{4})(\d{2})(\d{2})$/.exec(p[1]);
+    if (!count || !dm || p[4].length !== ver.order.length) return { error: "bad" };
+    var byId = {}, ans = invert(ANS_CODE), out = { COUNT: count }, changed = 0, added = 0;
+    bank.questions.forEach(function (q) { byId[q.id] = q; });
+    var sq = (sc.setup || {}).questions || [];
+    if (p[3].length !== sq.length) return { error: "bad" };
+    for (var s = 0; s < sq.length; s++) {
+      var so = sq[s].options[Number(p[3].charAt(s))];
+      if (!so) return { error: "bad" };
+      out[sq[s].id] = so.value;
+    }
+    ver.order.forEach(function (id, i) {
+      var q = byId[id], c = p[4].charAt(i);
+      if (!q || c === "x") return;
+      var a = q.kind === "poll" ? (q.options[Number(c)] || {}).value : ans[c];
+      if (!a) return;
+      out[id] = a;
+      if (ver.rows[id] !== q.version) changed++;
+    });
+    // Rows the link does not hold (added after it was made): poll rows go to Not sure, others to Does not apply.
+    scRows(bank, sc, count).forEach(function (id) {
+      if (out[id]) return;
+      var q = byId[id];
+      added++;
+      out[id] = q.kind === "poll" ? "notsure" : "na";
+    });
+    var nums = p[5].split("_");
+    sc.domains.forEach(function (d, i) { if (nums[i] && isFinite(Number(nums[i]))) out[d.number.id] = nums[i]; });
+    var company2;
+    try { company2 = decodeURIComponent(company); } catch (e) { return { error: "bad" }; }
+    return { answers: out, date: new Date(Number(dm[1]), Number(dm[2]) - 1, Number(dm[3])), company: company2,
+             changed: changed, added: added };
+  }
+
+  return { score: score, hubspotBody: hubspotBody, scRows: scRows, scoreCard: scoreCard,
+           encodeResult: encodeResult, decodeResult: decodeResult,
+           setupNa: setupNa, applySetup: applySetup, setupDone: setupDone,
+           shown: shown, encodePrefill: encodePrefill, decodePrefill: decodePrefill, scorecardBody: scorecardBody };
+})();
+if (typeof module !== "undefined") module.exports = Engine;
+</script>
+<script>// Free Practice Check page runner (#408, made free in #455): draws the statements by domain, prefills from the old free result link,
+// keeps a draft in this browser, shows the 8-section report and the Assessment pitch, and rebuilds the report from a results link.
+// Scoring lives in engine.js.
+(function () {
+  var DATA = window.FREE_TOOL_DATA;
+  var bank = DATA.bank, scale = DATA.scale, sc = DATA.setup;
+  var byId = {};
+  bank.questions.forEach(function (q) { byId[q.id] = q; });
+  var DRAFT = "beacon-scorecard-draft", LAST = "beacon-fpc-last-link";
+  var resultId = Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
+  var HUBSPOT_URL = "https://api.hsforms.com/submissions/v3/integration/submit/" + sc.hubspot.portal + "/" + sc.hubspot.form;
+  var perTool = sc.free_questions.filter(function (id) { return sc.none_free.indexOf(id) < 0; });
+  var noneHide = perTool.concat(sc.none_skip || []);
+  var PARTIAL = ["few", "half", "most"];
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function store(fn) { try { return fn(window.localStorage); } catch (e) { return null; } }
+
+  // Answers: the prefill link first, then any draft saved in this browser on top.
+  var answers = {}, prefilled = false;
+  var pre = Engine.decodePrefill(bank, sc, location.hash);
+  if (pre) { answers = pre.answers; prefilled = pre.prefilled.length > 0; }
+  var draft = store(function (s) { return JSON.parse(s.getItem(DRAFT) || "null"); });
+  if (draft && typeof draft === "object") Object.keys(draft).forEach(function (k) { answers[k] = draft[k]; });
+  function saveDraft() { store(function (s) { s.setItem(DRAFT, JSON.stringify(answers)); }); }
+
+  document.title = sc.name;
+  document.getElementById("tool-name").textContent = sc.name;
+  document.getElementById("tool-question").textContent = sc.question;
+  document.getElementById("tool-intro").textContent = sc.intro;
+  document.getElementById("answer-prompt").textContent = sc.answer_prompt;
+  document.getElementById("consent").textContent = sc.consent;
+  document.getElementById("footer").textContent = sc.footer;
+  var btn = document.getElementById("see-result");
+  btn.textContent = sc.button;
+  if (prefilled) { var pl = document.getElementById("prefilled"); pl.textContent = sc.prefilled_line; pl.hidden = false; }
+
+  function radioGroup(name, label, options, onPick) {
+    var g = el("div", "choices");
+    g.setAttribute("role", "radiogroup");
+    g.setAttribute("aria-label", label);
+    options.forEach(function (o) {
+      var lab = el("label", "choice");
+      var input = document.createElement("input");
+      input.type = "radio"; input.name = name; input.value = o[0];
+      input.checked = answers[name] === o[0];
+      input.addEventListener("change", function () { answers[name] = o[0]; onPick(o[0]); saveDraft(); update(); });
+      lab.appendChild(input);
+      lab.appendChild(el("span", null, o[1]));
+      g.appendChild(lab);
+    });
+    return g;
+  }
+
+  // Tool count: decides which free rows show, and hides "Some" on AI-tool rows for 1 tool.
+  var countBox = document.getElementById("count");
+  // Setup questions (ruling F-1): some answers preselect Does not apply on a row; the practice can change it.
+  if (sc.setup) {
+    countBox.appendChild(el("h2", "domain-head", sc.setup.heading));
+    countBox.appendChild(el("p", "source", sc.setup.note));
+    sc.setup.questions.forEach(function (s) {
+      countBox.appendChild(el("p", "statement-text count-text", s.text));
+      countBox.appendChild(radioGroup(s.id, s.text, s.options.map(function (o) { return [o.value, o.label]; }), applySetup));
+    });
+  }
+  countBox.appendChild(el("p", "statement-text count-text", sc.count.text));
+  countBox.appendChild(radioGroup("COUNT", "Number of AI tools", sc.count.options.map(function (o) { return [o.value, o.label]; }), applyCount));
+
+  var box = document.getElementById("domains"), n = 0;
+  sc.domains.forEach(function (d) {
+    box.appendChild(el("h2", "domain-head", d.key + " " + d.name));
+    var ol = el("ol", "statements");
+    ol.style.listStyle = "none"; ol.style.padding = "0";
+    var ids = sc.free_questions.filter(function (id) { return byId[id].maps_to === d.key; })
+      .concat(bank.questions.filter(function (q) { return q.step === "scorecard" && q.maps_to === d.key; }).map(function (q) { return q.id; }));
+    var lastGroup = null;
+    ids.forEach(function (id) {
+      var q = byId[id], li = el("li", "statement");
+      // D7 shows in 2 parts on screen: AI rules, then project oversight (finding 4).
+      if (d.sub_lines && q.group && q.group !== lastGroup) { lastGroup = q.group; ol.appendChild(el("li", "group-head", q.group)); }
+      li.dataset.id = id;
+      var p = el("p", "statement-text", (++n) + ". " + q.text);
+      if (q.step === "free" && sc.free_label) p.appendChild(el("span", "free-tag", sc.free_label));
+      li.appendChild(p);
+      if (q.help) li.appendChild(el("p", "source", q.help));
+      var opts = q.kind === "poll" ? q.options.map(function (o) { return [o.value, o.label]; }) : sc.choices;
+      li.appendChild(radioGroup(id, "Statement " + n, opts, function () {}));
+      ol.appendChild(li);
+    });
+    // Up to 1 optional number per domain (ruling 5).
+    var nl = el("li", "statement number");
+    var lab = el("label", null);
+    lab.appendChild(el("p", "statement-text", d.number.label));
+    var inp = document.createElement("input");
+    inp.type = "number"; inp.min = "0"; inp.step = "any"; inp.name = d.number.id;
+    if (d.number.kind === "pct") inp.max = "100";
+    if (answers[d.number.id] != null) inp.value = answers[d.number.id];
+    inp.addEventListener("input", function () {
+      if (inp.value === "") delete answers[d.number.id]; else answers[d.number.id] = inp.value;
+      saveDraft(); update();
+    });
+    lab.appendChild(inp);
+    nl.appendChild(lab);
+    nl.appendChild(el("p", "source", sc.number_hint));
+    ol.appendChild(nl);
+    box.appendChild(ol);
+  });
+
+  function syncRow(id) {
+    box.querySelectorAll('input[name="' + id + '"]').forEach(function (i) { i.checked = answers[id] === i.value; });
+  }
+  function applySetup() {
+    var before = (answers._auto || []).concat(Engine.setupNa(sc, answers));
+    answers._auto = Engine.applySetup(sc, answers, answers._auto);
+    before.concat(answers._auto).forEach(syncRow);
+  }
+
+  function applyCount() {
+    var none = answers.COUNT === "none", one = answers.COUNT === "1";
+    noneHide.forEach(function (id) { box.querySelector('li[data-id="' + id + '"]').hidden = none; });
+    perTool.forEach(function (id) {
+      var li = box.querySelector('li[data-id="' + id + '"]');
+      PARTIAL.forEach(function (v) {
+        var inp = li.querySelector('input[value="' + v + '"]');
+        inp.parentNode.hidden = one;
+        if (one && inp.checked) { inp.checked = false; delete answers[id]; }
+      });
+    });
+  }
+
+  var contact = {};
+  document.getElementById("contact-heading").textContent = sc.contact.heading;
+  document.getElementById("contact-privacy").textContent = sc.contact.privacy;
+  var cf = document.getElementById("contact-fields");
+  sc.contact.fields.forEach(function (f) {
+    var label = el("label", null, f[1]);
+    var input = document.createElement("input");
+    input.name = f[0]; input.required = true; input.maxLength = 100; input.autocomplete = f[2];
+    input.type = f[0] === "email" ? "email" : "text";
+    input.addEventListener("input", function () { contact[f[0]] = input.value; update(); });
+    label.appendChild(input);
+    cf.appendChild(label);
+  });
+  // Ruling N-3: Your role (owner, administrator, manager, other), sent with the result.
+  if (sc.contact.role) {
+    var rl = el("label", null, sc.contact.role.label);
+    var sel = document.createElement("select");
+    sel.name = sc.contact.role.id; sel.required = true;
+    [["", "Choose"]].concat(sc.contact.role.options).forEach(function (o) {
+      var op = document.createElement("option"); op.value = o[0]; op.textContent = o[1]; sel.appendChild(op);
+    });
+    sel.addEventListener("change", function () { contact.role = sel.value; update(); });
+    rl.appendChild(sel);
+    cf.appendChild(rl);
+  }
+  function contactOk() {
+    return (!sc.contact.role || !!contact.role) && ["firstname", "lastname", "company"].every(function (k) { return contact[k] && contact[k].trim(); }) &&
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((contact.email || "").trim());
+  }
+  function numbersOk() {
+    return sc.domains.every(function (d) {
+      var v = answers[d.number.id];
+      if (v == null || v === "") return true;
+      v = Number(v);
+      return isFinite(v) && v >= 0 && (d.number.kind !== "pct" || v <= 100);
+    });
+  }
+
+  function update() {
+    if (!answers.COUNT) { btn.disabled = true; document.getElementById("progress").textContent = ""; return; }
+    var act = Engine.scRows(bank, sc, answers.COUNT);
+    var done = act.filter(function (id) { return answers[id]; }).length;
+    btn.disabled = done < act.length || !Engine.setupDone(sc, answers) || !contactOk() || !numbersOk();
+    document.getElementById("progress").textContent = done + " of " + act.length + " answered";
+  }
+  if (answers.COUNT) applyCount();
+  if (sc.setup) applySetup();
+  update();
+
+  btn.addEventListener("click", function () {
+    var now = new Date();
+    var r = Engine.scoreCard(bank, scale, sc, answers, now);
+    var link = pageUrl() + "#" + Engine.encodeResult(bank, sc, answers, now, contact.company);
+    var body = Engine.scorecardBody(sc, scale, r, answers, resultId, contact,
+      { time: now.toISOString(), build: DATA.build, prefilled: prefilled, link: link });
+    store(function (s) { s.setItem(LAST, link); });
+    btn.disabled = true;
+    btn.textContent = "Saving";
+    fetch(HUBSPOT_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (res) { return res.ok; }, function () { return false; })
+      .then(function (saved) {
+        btn.textContent = sc.button;
+        update();
+        if (saved) store(function (s) { s.removeItem(DRAFT); });
+        show(r, saved, { company: contact.company, date: now, link: link });
+      });
+  });
+
+  function source(b) {
+    var s = el("span", "source");
+    s.appendChild(document.createTextNode(" (" + b.source + ", " + b.date + ", " + (b.n ? b.n.toLocaleString("en-US") + " responses, " : "")));
+    var a = el("a", null, "source");
+    a.href = b.url; a.target = "_blank"; a.rel = "noopener";
+    s.appendChild(a);
+    s.appendChild(document.createTextNode(")"));
+    return s;
+  }
+  function section(out, title) {
+    var s = el("section", "block");
+    if (title) s.appendChild(el("h2", null, title));
+    out.appendChild(s);
+    return s;
+  }
+  function levelText(d) { return d.unknown ? d.label : d.percent + "%, Level " + d.level + " of 4, " + d.label; }
+
+  function show(r, saved, info) {
+    var out = document.getElementById("result");
+    out.innerHTML = "";
+    if (!saved) out.appendChild(el("p", "save-error", sc.contact.error));
+    (info.notes || []).forEach(function (t) { out.appendChild(el("p", "prefilled-line", t)); });
+    var avg = r.average === null ? "" : " (average level " + r.average.toFixed(1) + " of 4.0)";
+
+    // 1. Cover
+    var s1 = section(out);
+    s1.className = "block cover";
+    s1.appendChild(el("h2", null, sc.name + (info.company && info.company.trim() ? ": " + info.company.trim() : "")));
+    s1.appendChild(el("p", null, info.date.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })));
+    var t = el("p", "tier");
+    t.appendChild(document.createTextNode("Overall " + sc.level_name.toLowerCase() + ": "));
+    t.appendChild(el("strong", null, r.tier.name));
+    t.appendChild(document.createTextNode(avg));
+    s1.appendChild(t);
+    s1.appendChild(el("p", "neutral-cover", r.neutral));
+
+    // 2. Summary
+    var byKey = {};
+    r.domains.forEach(function (d) { byKey[d.key] = d; });
+    var s2 = section(out, "Summary");
+    s2.appendChild(el("p", null, r.tier.explain));
+    s2.appendChild(el("p", "decision", r.tier.decision));
+    if (r.gaps.length) {
+      s2.appendChild(el("h3", null, "Your " + r.gaps.length + " lowest domains"));
+      var g = el("ol");
+      // Round 2 finding 5 (#433): 1 first action per low domain on the first screen. The full next step stays below.
+      r.gaps.forEach(function (k) {
+        var li = el("li", null, byKey[k].name + ": " + levelText(byKey[k]));
+        if (byKey[k].info_first) li.appendChild(el("p", "sub", "First action: " + byKey[k].info_first));
+        g.appendChild(li);
+      });
+      s2.appendChild(g);
+    }
+    s2.appendChild(el("p", "source", sc.level_note));
+
+    // 3. Chart of the 8 levels
+    var s3 = section(out, "Your 8 levels");
+    r.domains.forEach(function (d) {
+      var row = el("div", "domain-row");
+      row.appendChild(el("span", "domain-name", d.key + " " + d.name));
+      var bar = el("span", "bar");
+      bar.setAttribute("aria-hidden", "true");
+      for (var k = 1; k <= 4; k++) bar.appendChild(el("span", d.level && k <= d.level ? "seg on" : "seg"));
+      row.appendChild(bar);
+      row.appendChild(el("span", "domain-label", levelText(d) + (d.notSure ? " · Not sure: " + d.notSure : "")));
+      s3.appendChild(row);
+    });
+
+    // 4. One block per domain: free and new findings together.
+    var s4 = section(out, "Domain by domain");
+    r.domains.forEach(function (d) {
+      var b = el("div", "dblock");
+      b.appendChild(el("h3", null, d.key + " " + d.name));
+      b.appendChild(el("p", null, sc.level_name + ": " + levelText(d)));
+      if (d.subLines) d.subLines.forEach(function (sl) { if (sl[1] !== null) b.appendChild(el("p", "sub", sl[0] + ": " + sl[1] + "%")); });
+      if (d.note) b.appendChild(el("p", "note", d.note));
+      if (d.na) b.appendChild(el("p", "sub", "Scored on " + d.n + " statements. " + d.na + (d.na === 1 ? " does" : " do") + " not apply."));
+      if (d.setupNa.length) {
+        b.appendChild(el("p", "sub", sc.setup.na_label + ":"));
+        var su = el("ul");
+        d.setupNa.forEach(function (h) { su.appendChild(el("li", null, h)); });
+        b.appendChild(su);
+      }
+      if (d.held.length) {
+        b.appendChild(el("p", "sub", "Answered None:"));
+        var ul = el("ul");
+        d.held.forEach(function (h) { ul.appendChild(el("li", null, h)); });
+        b.appendChild(ul);
+      }
+      if (!d.mainStale) {
+        var m = el("p", "peer", d.main.line);
+        m.appendChild(source(d.main));
+        b.appendChild(m);
+      }
+      if (d.placement) b.appendChild(el("p", "placement", d.placement));
+      if (d.context) { var c = el("p", "peer", d.context.line); c.appendChild(source(d.context)); b.appendChild(c); }
+      if (d.number) b.appendChild(el("p", null, "Your number (the Assessment uses it): " + d.number.label + " " + d.number.value));
+      b.appendChild(el("p", null, "Next step: " + d.next_step));
+      s4.appendChild(b);
+    });
+
+    // 5. Find-out list
+    if (r.findOut.length) {
+      var s5 = section(out, "Find out");
+      var fl = el("ul");
+      r.findOut.forEach(function (f) { fl.appendChild(el("li", null, f)); });
+      s5.appendChild(fl);
+    }
+
+    // 6. 90-day plan
+    var s6 = section(out, "Your 90-day plan");
+    var pl = el("ol");
+    r.plan.forEach(function (p) {
+      var li = el("li");
+      li.appendChild(el("strong", null, p.domain + ": "));
+      li.appendChild(document.createTextNode(p.next_step));
+      pl.appendChild(li);
+    });
+    s6.appendChild(pl);
+
+    // 7. What the Assessment measures next
+    var s7 = section(out, "What the Assessment measures next");
+    var al = el("ul");
+    r.plan.filter(function (p) { return p.assess_next; }).forEach(function (p) {
+      var li = el("li");
+      li.appendChild(el("strong", null, p.domain + ": "));
+      li.appendChild(document.createTextNode(p.assess_next));
+      al.appendChild(li);
+    });
+    s7.appendChild(al);
+    s7.appendChild(el("p", "neutral", r.neutral));
+
+    // 7b. The $599 Assessment pitch (#455). The video slot shows once #456 sets video_url.
+    var as = sc.assessment, sa = section(out, as.heading);
+    sa.className = "block cover pitch";
+    if (as.video_url) {
+      var v = document.createElement("video");
+      v.src = as.video_url; v.controls = true; v.preload = "none"; v.className = "pitch-video";
+      sa.appendChild(v);
+    } else sa.appendChild(el("p", "video-slot", as.video_note));
+    as.lines.forEach(function (t) { sa.appendChild(el("p", null, t)); });
+    sa.appendChild(el("p", "decision", as.cta));
+
+    // 8. Sources
+    var s8 = section(out, "Sources");
+    var srcs = el("ul"), seen = {};
+    if (r.pollNote) s8.appendChild(el("p", "source", r.pollNote));
+    r.domains.forEach(function (d) {
+      [d.mainStale ? null : d.main, d.context].forEach(function (b) {
+        if (!b || seen[b.url]) return;
+        seen[b.url] = true;
+        var li = el("li", null, b.source + ", " + b.date + (b.n ? ", " + b.n.toLocaleString("en-US") + " responses" : "") + ": ");
+        var a = el("a", null, b.url);
+        a.href = b.url; a.target = "_blank"; a.rel = "noopener";
+        li.appendChild(a);
+        srcs.appendChild(li);
+      });
+    });
+    s8.appendChild(srcs);
+
+    if (info.link) {
+      var lk = section(out);
+      lk.className = "block results-link";
+      lk.appendChild(el("p", "source", sc.results_link.link_label));
+      var la = el("a", null, info.link);
+      la.href = info.link;
+      lk.appendChild(la);
+    }
+
+    var pr = el("button", "print", "Save as PDF");
+    pr.type = "button";
+    pr.addEventListener("click", function () { window.print(); });
+    out.appendChild(pr);
+    document.getElementById("questions").hidden = true;
+    out.hidden = false;
+    out.scrollIntoView({ behavior: "smooth" });
+  }
+
+  function pageUrl() { return location.href.split("#")[0]; }
+
+  // Results link (#455): #r=... rebuilds the saved report. #missing (the email's fallback when the HubSpot field is blank)
+  // opens the last report saved in this browser, if there is one.
+  function openSaved() {
+    var h = location.hash, notes = [];
+    if (h === "#missing") {
+      var last = store(function (s) { return s.getItem(LAST); });
+      if (last && last.indexOf("#r=") > 0) h = last.slice(last.indexOf("#"));
+      else return message(sc.results_link.missing_line);
+    }
+    var res = Engine.decodeResult(bank, sc, h);
+    if (!res) return false;
+    if (res.error) return message(sc.results_link[res.error + "_line"]);
+    var r;
+    try { r = Engine.scoreCard(bank, scale, sc, res.answers, res.date); } catch (e) { return message(sc.results_link.bad_line); }
+    var when = res.date.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+    notes.push(sc.results_link.saved_line.replace("{date}", when));
+    if (res.changed) notes.push(sc.results_link.changed_line.replace("{n}", res.changed));
+    if (res.added) notes.push(sc.results_link.added_line.replace("{n}", res.added));
+    show(r, true, { company: res.company, date: res.date, link: pageUrl() + h, notes: notes });
+    return true;
+  }
+  function message(t) {
+    var m = document.getElementById("prefilled");
+    m.textContent = t; m.hidden = false;
+    return true;
+  }
+  openSaved();
+})();
+</script>
+</body>
+</html>
